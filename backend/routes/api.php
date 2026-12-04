@@ -7,6 +7,8 @@ use App\Http\Controllers\Api\StockMovementController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\WarehouseController;
 use App\Http\Controllers\Api\StockHistoryController;
+use App\Http\Controllers\Api\CategoryController;
+use App\Http\Controllers\Api\UnitController;
 
 Route::get('/user', function (Request $request) {
     return $request->user();
@@ -23,3 +25,12 @@ Route::post('/stock-movements', [StockMovementController::class, 'store']);
 Route::get('/products', [ProductController::class, 'index']);
 Route::get('/warehouses', [WarehouseController::class, 'index']);
 Route::get('/stock-movements', [StockHistoryController::class, 'index']);
+
+// Product Management
+Route::post('/products', [ProductController::class, 'store']);
+Route::put('/products/{product}', [ProductController::class, 'update']);
+Route::delete('/products/{product}', [ProductController::class, 'destroy']);
+
+// Categories & Units
+Route::get('/categories', [CategoryController::class, 'index']);
+Route::get('/units', [UnitController::class, 'index']);

@@ -1,6 +1,8 @@
 import { useState } from "react";
 import useDashboard from "./hooks/useDashboard";
 import StockMovementForm from "./components/StockMovementForm";
+import StockHistoryPage from "./components/StockHistoryPage";
+import ProductManagement from "./components/ProductManagement";
 import {
   LayoutDashboard,
   Package,
@@ -18,8 +20,6 @@ import {
   Bell,
   Search,
   Menu,
-  TrendingUp,
-  TrendingDown,
   AlertTriangle,
   Boxes,
   DollarSign,
@@ -118,28 +118,6 @@ const stats = [
 
 const movements = [];
 
-const chartData = {
-  labels: ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
-  datasets: [
-    {
-      label: "Stock In",
-      data: [320, 450, 380, 520, 460, 620],
-      borderColor: "#2563eb",
-      backgroundColor: "rgba(37,99,235,0.08)",
-      fill: true,
-      tension: 0.4,
-    },
-    {
-      label: "Stock Out",
-      data: [250, 330, 290, 410, 350, 480],
-      borderColor: "#f59e0b",
-      backgroundColor: "rgba(245,158,11,0.05)",
-      fill: true,
-      tension: 0.4,
-    },
-  ],
-};
-
 const chartOptions = {
   responsive: true,
   maintainAspectRatio: false,
@@ -223,6 +201,32 @@ function App() {
 
   const lowStockProducts = dashboardData?.low_stock_products ?? [];
   const recentStockMovements = dashboardData?.recent_stock_movements ?? [];
+  const monthlyMovements = dashboardData?.monthly_movements ?? {
+    labels: [],
+    stock_in: [],
+    stock_out: [],
+  };
+  const chartData = {
+    labels: monthlyMovements.labels,
+    datasets: [
+      {
+        label: "Stock In",
+        data: monthlyMovements.stock_in,
+        borderColor: "#2563eb",
+        backgroundColor: "rgba(37,99,235,0.08)",
+        fill: true,
+        tension: 0.4,
+      },
+      {
+        label: "Stock Out",
+        data: monthlyMovements.stock_out,
+        borderColor: "#f59e0b",
+        backgroundColor: "rgba(245,158,11,0.05)",
+        fill: true,
+        tension: 0.4,
+      },
+    ],
+  };
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -347,274 +351,290 @@ function App() {
 
         {/* Dashboard Content */}
         <div className="space-y-7 p-4 sm:p-8">
-          {activeMenu === "Stock In" || activeMenu === "Stock Out" ? (
+          {/* Stock In / Stock Out */}
+          {(activeMenu === "Stock In" || activeMenu === "Stock Out") && (
             <StockMovementForm
               initialType={activeMenu === "Stock In" ? "in" : "out"}
               onSuccess={refetch}
             />
-          ) : (
-            <>
-              {loading && (
-                <div className="rounded-lg border border-blue-200 bg-blue-50 p-4 text-sm text-blue-700">
-                  Mengambil data dashboard...
-                </div>
-              )}
+          )}
 
-              {error && (
-                <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-                  {error}
-                </div>
-              )}
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <h3 className="text-xl font-bold text-slate-800">
-                    Inventory Overview
-                  </h3>
-                  <p className="mt-1 text-sm text-slate-500">
-                    Welcome back! Here is what's happening with your inventory.
-                  </p>
-                </div>
+          {/* Stock History */}
+          {activeMenu === "Stock History" && <StockHistoryPage />}
 
-                <button className="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-700">
-                  + Add New Product
-                </button>
-              </div>
+          {/* Product Management */}
+          {activeMenu === "Products" && <ProductManagement />}
 
-              {/* Statistics */}
-              <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5">
-                {stats.map((stat) => {
-                  const Icon = stat.icon;
-
-                  const colors = {
-                    blue: "bg-blue-50 text-blue-600",
-                    violet: "bg-violet-50 text-violet-600",
-                    emerald: "bg-emerald-50 text-emerald-600",
-                    orange: "bg-orange-50 text-orange-600",
-                  };
-
-                  return (
-                    <div
-                      key={stat.title}
-                      className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
-                    >
-                      <div className="flex items-center justify-between">
-                        <p className="text-sm text-slate-500">{stat.title}</p>
-                        <div
-                          className={`rounded-lg p-2.5 ${colors[stat.color]}`}
-                        >
-                          <Icon size={21} />
-                        </div>
-                      </div>
-
-                      <div className="mt-4">
-                        <h4 className="text-2xl font-bold text-slate-800">
-                          {loading ? "..." : error ? "-" : stat.value}
-                        </h4>
-                      </div>
-
-                      <p className="mt-2 text-xs text-slate-400">
-                        {stat.description}
-                      </p>
-                    </div>
-                  );
-                })}
-              </section>
-
-              {/* Chart */}
-              <section className="grid grid-cols-1 gap-5 xl:grid-cols-3">
-                <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm xl:col-span-2">
-                  <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                      <h4 className="font-bold text-slate-800">
-                        Stock Movement Analytics
-                      </h4>
-                      <p className="mt-1 text-xs text-slate-400">
-                        Monthly inventory movement overview
-                      </p>
-                    </div>
-
-                    <select className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs outline-none">
-                      <option>Last 6 Months</option>
-                      <option>Last 12 Months</option>
-                    </select>
+          {/* Dashboard */}
+          {activeMenu !== "Stock In" &&
+            activeMenu !== "Stock Out" &&
+            activeMenu !== "Stock History" &&
+            activeMenu !== "Products" && (
+              <>
+                {loading && (
+                  <div className="rounded-lg border border-blue-200 bg-blue-50 p-4 text-sm text-blue-700">
+                    Mengambil data dashboard...
                   </div>
+                )}
 
-                  <div className="h-72">
-                    <Line data={chartData} options={chartOptions} />
+                {error && (
+                  <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+                    {error}
                   </div>
-                </div>
-
-                {/* Low Stock */}
-                <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <h4 className="font-bold text-slate-800">
-                        Low Stock Alert
-                      </h4>
-                      <p className="mt-1 text-xs text-slate-400">
-                        Products need restocking
-                      </p>
-                    </div>
-                    <AlertTriangle className="text-orange-500" size={21} />
-                  </div>
-
-                  <div className="mt-5 space-y-5">
-                    {lowStockProducts.length === 0 ? (
-                      <p className="py-5 text-center text-sm text-slate-400">
-                        Tidak ada produk dengan stok rendah.
-                      </p>
-                    ) : (
-                      lowStockProducts.map((product) => (
-                        <div key={product.sku}>
-                          <div className="flex items-center justify-between">
-                            <div>
-                              <p className="text-sm font-semibold text-slate-700">
-                                {product.name}
-                              </p>
-                              <p className="text-[10px] text-slate-400">
-                                {product.sku}
-                              </p>
-                            </div>
-
-                            <div className="text-right">
-                              <p className="text-sm font-bold text-red-500">
-                                {formatNumber(product.total_stock)} pcs
-                              </p>
-                              <p className="text-[10px] text-slate-400">
-                                Min: {formatNumber(product.min_stock)}
-                              </p>
-                            </div>
-                          </div>
-
-                          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100">
-                            <div
-                              className="h-full rounded-full bg-red-500"
-                              style={{
-                                width: `${
-                                  Number(product.min_stock) > 0
-                                    ? Math.min(
-                                        (Number(product.total_stock) /
-                                          Number(product.min_stock)) *
-                                          100,
-                                        100
-                                      )
-                                    : 100
-                                }%`,
-                              }}
-                            />
-                          </div>
-                        </div>
-                      ))
-                    )}
-                  </div>
-
-                  <button className="mt-6 w-full rounded-lg border border-slate-200 py-2.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">
-                    View All Products
-                  </button>
-                </div>
-              </section>
-
-              {/* Transactions */}
-              <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-5">
+                )}
+                <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <h4 className="font-bold text-slate-800">
-                      Recent Stock Movements
-                    </h4>
-                    <p className="mt-1 text-xs text-slate-400">
-                      Latest inventory transactions
+                    <h3 className="text-xl font-bold text-slate-800">
+                      Inventory Overview
+                    </h3>
+                    <p className="mt-1 text-sm text-slate-500">
+                      Welcome back! Here is what's happening with your
+                      inventory.
                     </p>
                   </div>
 
-                  <button className="text-xs font-semibold text-blue-600 hover:text-blue-800">
-                    View All Transactions →
+                  <button className="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-700">
+                    + Add New Product
                   </button>
                 </div>
 
-                <div className="overflow-x-auto">
-                  <table className="w-full min-w-[750px] text-left text-sm">
-                    <thead className="bg-slate-50 text-xs text-slate-500">
-                      <tr>
-                        <th className="px-5 py-4 font-semibold">
-                          Transaction ID
-                        </th>
-                        <th className="px-5 py-4 font-semibold">Product</th>
-                        <th className="px-5 py-4 font-semibold">Type</th>
-                        <th className="px-5 py-4 font-semibold">Quantity</th>
-                        <th className="px-5 py-4 font-semibold">Warehouse</th>
-                        <th className="px-5 py-4 font-semibold">Date</th>
-                        <th className="px-5 py-4 font-semibold">Status</th>
-                      </tr>
-                    </thead>
+                {/* Statistics */}
+                <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5">
+                  {stats.map((stat) => {
+                    const Icon = stat.icon;
 
-                    <tbody className="divide-y divide-slate-100">
-                      {recentStockMovements.map((item) => (
-                        <tr key={item.id} className="hover:bg-slate-50">
-                          <td className="px-5 py-4 font-semibold text-blue-600">
-                            {item.reference}
-                          </td>
+                    const colors = {
+                      blue: "bg-blue-50 text-blue-600",
+                      violet: "bg-violet-50 text-violet-600",
+                      emerald: "bg-emerald-50 text-emerald-600",
+                      orange: "bg-orange-50 text-orange-600",
+                    };
 
-                          <td className="px-5 py-4 font-medium text-slate-700">
-                            <div>{item.product_name}</div>
-                            <p className="text-xs text-slate-400">{item.sku}</p>
-                          </td>
+                    return (
+                      <div
+                        key={stat.title}
+                        className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+                      >
+                        <div className="flex items-center justify-between">
+                          <p className="text-sm text-slate-500">{stat.title}</p>
+                          <div
+                            className={`rounded-lg p-2.5 ${colors[stat.color]}`}
+                          >
+                            <Icon size={21} />
+                          </div>
+                        </div>
 
-                          <td className="px-5 py-4">
-                            <span
-                              className={`rounded-md px-2.5 py-1 text-xs font-semibold ${
+                        <div className="mt-4">
+                          <h4 className="text-2xl font-bold text-slate-800">
+                            {loading ? "..." : error ? "-" : stat.value}
+                          </h4>
+                        </div>
+
+                        <p className="mt-2 text-xs text-slate-400">
+                          {stat.description}
+                        </p>
+                      </div>
+                    );
+                  })}
+                </section>
+
+                {/* Chart */}
+                <section className="grid grid-cols-1 gap-5 xl:grid-cols-3">
+                  <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm xl:col-span-2">
+                    <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <h4 className="font-bold text-slate-800">
+                          Stock Movement Analytics
+                        </h4>
+                        <p className="mt-1 text-xs text-slate-400">
+                          Monthly inventory movement overview
+                        </p>
+                      </div>
+
+                      <select className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs outline-none">
+                        <option>Last 6 Months</option>
+                        <option>Last 12 Months</option>
+                      </select>
+                    </div>
+
+                    <div className="h-72">
+                      <Line data={chartData} options={chartOptions} />
+                    </div>
+                  </div>
+
+                  {/* Low Stock */}
+                  <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <h4 className="font-bold text-slate-800">
+                          Low Stock Alert
+                        </h4>
+                        <p className="mt-1 text-xs text-slate-400">
+                          Products need restocking
+                        </p>
+                      </div>
+                      <AlertTriangle className="text-orange-500" size={21} />
+                    </div>
+
+                    <div className="mt-5 space-y-5">
+                      {lowStockProducts.length === 0 ? (
+                        <p className="py-5 text-center text-sm text-slate-400">
+                          Tidak ada produk dengan stok rendah.
+                        </p>
+                      ) : (
+                        lowStockProducts.map((product) => (
+                          <div key={product.sku}>
+                            <div className="flex items-center justify-between">
+                              <div>
+                                <p className="text-sm font-semibold text-slate-700">
+                                  {product.name}
+                                </p>
+                                <p className="text-[10px] text-slate-400">
+                                  {product.sku}
+                                </p>
+                              </div>
+
+                              <div className="text-right">
+                                <p className="text-sm font-bold text-red-500">
+                                  {formatNumber(product.total_stock)} pcs
+                                </p>
+                                <p className="text-[10px] text-slate-400">
+                                  Min: {formatNumber(product.min_stock)}
+                                </p>
+                              </div>
+                            </div>
+
+                            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100">
+                              <div
+                                className="h-full rounded-full bg-red-500"
+                                style={{
+                                  width: `${
+                                    Number(product.min_stock) > 0
+                                      ? Math.min(
+                                          (Number(product.total_stock) /
+                                            Number(product.min_stock)) *
+                                            100,
+                                          100
+                                        )
+                                      : 100
+                                  }%`,
+                                }}
+                              />
+                            </div>
+                          </div>
+                        ))
+                      )}
+                    </div>
+
+                    <button className="mt-6 w-full rounded-lg border border-slate-200 py-2.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">
+                      View All Products
+                    </button>
+                  </div>
+                </section>
+
+                {/* Transactions */}
+                <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-5">
+                    <div>
+                      <h4 className="font-bold text-slate-800">
+                        Recent Stock Movements
+                      </h4>
+                      <p className="mt-1 text-xs text-slate-400">
+                        Latest inventory transactions
+                      </p>
+                    </div>
+
+                    <button className="text-xs font-semibold text-blue-600 hover:text-blue-800">
+                      View All Transactions →
+                    </button>
+                  </div>
+
+                  <div className="overflow-x-auto">
+                    <table className="w-full min-w-[750px] text-left text-sm">
+                      <thead className="bg-slate-50 text-xs text-slate-500">
+                        <tr>
+                          <th className="px-5 py-4 font-semibold">
+                            Transaction ID
+                          </th>
+                          <th className="px-5 py-4 font-semibold">Product</th>
+                          <th className="px-5 py-4 font-semibold">Type</th>
+                          <th className="px-5 py-4 font-semibold">Quantity</th>
+                          <th className="px-5 py-4 font-semibold">Warehouse</th>
+                          <th className="px-5 py-4 font-semibold">Date</th>
+                          <th className="px-5 py-4 font-semibold">Status</th>
+                        </tr>
+                      </thead>
+
+                      <tbody className="divide-y divide-slate-100">
+                        {recentStockMovements.map((item) => (
+                          <tr key={item.id} className="hover:bg-slate-50">
+                            <td className="px-5 py-4 font-semibold text-blue-600">
+                              {item.reference}
+                            </td>
+
+                            <td className="px-5 py-4 font-medium text-slate-700">
+                              <div>{item.product_name}</div>
+                              <p className="text-xs text-slate-400">
+                                {item.sku}
+                              </p>
+                            </td>
+
+                            <td className="px-5 py-4">
+                              <span
+                                className={`rounded-md px-2.5 py-1 text-xs font-semibold ${
+                                  item.type === "in"
+                                    ? "bg-emerald-50 text-emerald-700"
+                                    : "bg-orange-50 text-orange-700"
+                                }`}
+                              >
+                                {item.type === "in" ? "Stock In" : "Stock Out"}
+                              </span>
+                            </td>
+
+                            <td
+                              className={`px-5 py-4 font-bold ${
                                 item.type === "in"
-                                  ? "bg-emerald-50 text-emerald-700"
-                                  : "bg-orange-50 text-orange-700"
+                                  ? "text-emerald-600"
+                                  : "text-red-500"
                               }`}
                             >
-                              {item.type === "in" ? "Stock In" : "Stock Out"}
-                            </span>
-                          </td>
+                              {item.type === "in" ? "+" : "-"}
+                              {formatNumber(item.quantity)}
+                            </td>
 
-                          <td
-                            className={`px-5 py-4 font-bold ${
-                              item.type === "in"
-                                ? "text-emerald-600"
-                                : "text-red-500"
-                            }`}
-                          >
-                            {item.type === "in" ? "+" : "-"}
-                            {formatNumber(item.quantity)}
-                          </td>
+                            <td className="px-5 py-4 text-slate-500">
+                              {item.warehouse_name}
+                            </td>
 
-                          <td className="px-5 py-4 text-slate-500">
-                            {item.warehouse_name}
-                          </td>
+                            <td className="px-5 py-4 text-slate-500">
+                              {new Date(item.movement_date).toLocaleDateString(
+                                "id-ID",
+                                {
+                                  day: "2-digit",
+                                  month: "short",
+                                  year: "numeric",
+                                }
+                              )}
+                            </td>
 
-                          <td className="px-5 py-4 text-slate-500">
-                            {new Date(item.movement_date).toLocaleDateString(
-                              "id-ID",
-                              {
-                                day: "2-digit",
-                                month: "short",
-                                year: "numeric",
-                              }
-                            )}
-                          </td>
+                            <td className="px-5 py-4">
+                              <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
+                                Completed
+                              </span>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </section>
 
-                          <td className="px-5 py-4">
-                            <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
-                              Completed
-                            </span>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </section>
-
-              <footer className="flex flex-wrap justify-between gap-2 pb-4 text-xs text-slate-400">
-                <p>© 2026 StockFlow IMS. All rights reserved.</p>
-                <p>Inventory Management System v1.0</p>
-              </footer>
-            </>
-          )}
+                <footer className="flex flex-wrap justify-between gap-2 pb-4 text-xs text-slate-400">
+                  <p>© 2026 StockFlow IMS. All rights reserved.</p>
+                  <p>Inventory Management System v1.0</p>
+                </footer>
+              </>
+            )}
         </div>
       </main>
 

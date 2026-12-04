@@ -8,6 +8,7 @@ use App\Models\InventoryStock;
 use App\Models\Warehouse;
 use Illuminate\Support\Facades\DB;
 use App\Models\StockMovement;
+use Carbon\Carbon;
 
 class DashboardController extends Controller
 {
@@ -30,6 +31,48 @@ class DashboardController extends Controller
             ->value('total') ?? 0;
 
         $totalWarehouses = Warehouse::count();
+
+        // Rekap Stock In dan Stock Out selama 6 bulan terakhir
+$startDate = Carbon::now()->startOfMonth()->subMonths(5);
+$endDate = Carbon::now()->endOfMonth();
+
+$monthlyMovements = DB::table('stock_movements')
+    ->selectRaw("
+        DATE_FORMAT(movement_date, '%Y-%m') as month_key,
+        type,
+        SUM(quantity) as total
+    ")
+    ->whereBetween('movement_date', [
+        $startDate,
+        $endDate,
+    ])
+    ->groupBy('month_key', 'type')
+    ->get();
+
+// Siapkan 6 bulan, termasuk bulan tanpa transaksi
+$chartLabels = [];
+$stockInData = [];
+$stockOutData = [];
+
+for ($i = 5; $i >= 0; $i--) {
+    $month = Carbon::now()->startOfMonth()->subMonths($i);
+    $monthKey = $month->format('Y-m');
+
+    $chartLabels[] = $month->format('m/Y');
+
+    $stockIn = $monthlyMovements
+        ->where('month_key', $monthKey)
+        ->where('type', 'in')
+        ->first();
+
+    $stockOut = $monthlyMovements
+        ->where('month_key', $monthKey)
+        ->where('type', 'out')
+        ->first();
+
+    $stockInData[] = (float) ($stockIn->total ?? 0);
+    $stockOutData[] = (float) ($stockOut->total ?? 0);
+}
 
         // Daftar produk dengan stok di bawah atau sama dengan minimum
         $lowStockProducts = DB::table('products')
@@ -91,6 +134,11 @@ class DashboardController extends Controller
                 'total_warehouses' => $totalWarehouses,
                 'low_stock_products' => $lowStockProducts,
                 'recent_stock_movements' => $recentStockMovements,
+                'monthly_movements' => [
+                    'labels' => $chartLabels,
+                    'stock_in' => $stockInData,
+                    'stock_out' => $stockOutData,
+                ],
             ],
         ]);
     }

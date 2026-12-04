@@ -29,6 +29,14 @@ export default function StockMovementForm({ initialType = "in", onSuccess }) {
   const [success, setSuccess] = useState("");
   const [error, setError] = useState("");
 
+  let submitButtonText = "Simpan Stock Out";
+
+  if (loading) {
+    submitButtonText = "Menyimpan...";
+  } else if (form.type === "in") {
+    submitButtonText = "Simpan Stock In";
+  }
+
   const handleChange = (e) => {
     setForm({
       ...form,
@@ -261,11 +269,7 @@ export default function StockMovementForm({ initialType = "in", onSuccess }) {
               : "bg-red-600 hover:bg-red-700"
           }`}
         >
-          {loading
-            ? "Menyimpan..."
-            : form.type === "in"
-            ? "Simpan Stock In"
-            : "Simpan Stock Out"}
+          {submitButtonText}
         </button>
       </form>
     </div>
