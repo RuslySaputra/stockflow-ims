@@ -44,6 +44,16 @@ export default function StockHistoryPage() {
     });
   };
 
+  const isTransfer = (item) => item.reference?.startsWith("TRF-");
+
+  const getTransactionType = (item) => {
+    if (isTransfer(item)) {
+      return item.type === "in" ? "Transfer In" : "Transfer Out";
+    }
+
+    return item.type === "in" ? "Stock In" : "Stock Out";
+  };
+
   const handleExportExcel = async () => {
     try {
       // Ambil seluruh data berdasarkan filter yang sedang digunakan
@@ -73,7 +83,7 @@ export default function StockHistoryPage() {
         reference: item.reference,
         sku: item.product?.sku || "-",
         product: item.product?.name || "-",
-        type: item.type === "in" ? "Stock In" : "Stock Out",
+        type: getTransactionType(item),
         quantity: Number(item.quantity),
         warehouse: item.warehouse?.name || "-",
         date: item.movement_date,
@@ -119,12 +129,13 @@ export default function StockHistoryPage() {
       alert("Gagal mengekspor riwayat stok ke Excel.");
     }
   };
+
   const renderTableContent = () => {
     if (loading) {
       return (
         <tr>
-          <td colSpan="6" className="px-5 py-10 text-center text-slate-400">
-            Mengambil data riwayat stok...
+          <td colSpan={6} className="px-5 py-10 text-center text-gray-500">
+            Memuat data riwayat stok...
           </td>
         </tr>
       );
@@ -164,13 +175,25 @@ export default function StockHistoryPage() {
         </td>
 
         <td className="px-5 py-4">
-          {item.type === "in" ? (
+          {isTransfer(item) ? (
+            item.type === "in" ? (
+              <span className="inline-flex items-center gap-1 rounded-md bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700">
+                <ArrowDownToLine size={13} />
+                Transfer In
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1 rounded-md bg-violet-50 px-2.5 py-1 text-xs font-semibold text-violet-700">
+                <ArrowUpFromLine size={13} />
+                Transfer Out
+              </span>
+            )
+          ) : item.type === "in" ? (
             <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
               <ArrowDownToLine size={13} />
               Stock In
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1 rounded-md bg-orange-50 px-2.5 py-1 text-xs font-semibold text-orange-700">
+            <span className="inline-flex items-center gap-1 rounded-md bg-red-50 px-2.5 py-1 text-xs font-semibold text-red-700">
               <ArrowUpFromLine size={13} />
               Stock Out
             </span>
@@ -270,8 +293,8 @@ export default function StockHistoryPage() {
               className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-blue-500"
             >
               <option value="">All Transactions</option>
-              <option value="in">Stock In</option>
-              <option value="out">Stock Out</option>
+              <option value="in">Stock In / Transfer In</option>
+              <option value="out">Stock Out / Transfer Out</option>
             </select>
           </div>
 

@@ -3,6 +3,9 @@ import useDashboard from "./hooks/useDashboard";
 import StockMovementForm from "./components/StockMovementForm";
 import StockHistoryPage from "./components/StockHistoryPage";
 import ProductManagement from "./components/ProductManagement";
+import StockTransferForm from "./components/StockTransferForm";
+import StockTransferHistory from "./components/StockTransferHistory";
+import StockAdjustmentForm from "./components/StockAdjustmentForm";
 import {
   LayoutDashboard,
   Package,
@@ -14,6 +17,7 @@ import {
   PackageMinus,
   ArrowLeftRight,
   History,
+  ClipboardCheck,
   BarChart3,
   Users,
   Settings,
@@ -69,6 +73,8 @@ const navigation = [
       { label: "Stock Out", icon: PackageMinus },
       { label: "Stock Transfer", icon: ArrowLeftRight },
       { label: "Stock History", icon: History },
+      { label: "Transfer History", icon: History },
+      { label: "Stock Adjustment", icon: ClipboardCheck },
     ],
   },
   {
@@ -148,8 +154,14 @@ const chartOptions = {
 function App() {
   const [activeMenu, setActiveMenu] = useState("Dashboard");
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [chartPeriod, setChartPeriod] = useState("6");
 
-  const { data: dashboardData, loading, error, refetch } = useDashboard();
+  const {
+    data: dashboardData,
+    loading,
+    error,
+    refetch,
+  } = useDashboard(Number(chartPeriod));
 
   const formatNumber = (value) =>
     new Intl.NumberFormat("id-ID").format(value ?? 0);
@@ -361,14 +373,24 @@ function App() {
 
           {/* Stock History */}
           {activeMenu === "Stock History" && <StockHistoryPage />}
-
+          {/* Stock Transfer */}
+          {activeMenu === "Stock Transfer" && (
+            <StockTransferForm onSuccess={refetch} />
+          )}
           {/* Product Management */}
           {activeMenu === "Products" && <ProductManagement />}
+          {activeMenu === "Stock Adjustment" && (
+            <StockAdjustmentForm onSuccess={refetch} />
+          )}
+          {activeMenu === "Transfer History" && <StockTransferHistory />}
 
           {/* Dashboard */}
           {activeMenu !== "Stock In" &&
             activeMenu !== "Stock Out" &&
+            activeMenu !== "Stock Transfer" &&
             activeMenu !== "Stock History" &&
+            activeMenu !== "Transfer History" &&
+            activeMenu !== "Stock Adjustment" &&
             activeMenu !== "Products" && (
               <>
                 {loading && (
@@ -451,9 +473,13 @@ function App() {
                         </p>
                       </div>
 
-                      <select className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs outline-none">
-                        <option>Last 6 Months</option>
-                        <option>Last 12 Months</option>
+                      <select
+                        value={chartPeriod}
+                        onChange={(e) => setChartPeriod(e.target.value)}
+                        className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-blue-500"
+                      >
+                        <option value="6">Last 6 Months</option>
+                        <option value="12">Last 12 Months</option>
                       </select>
                     </div>
 

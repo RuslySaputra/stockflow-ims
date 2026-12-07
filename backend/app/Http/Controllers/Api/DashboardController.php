@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
 use App\Models\Product;
 use App\Models\InventoryStock;
 use App\Models\Warehouse;
@@ -12,7 +13,7 @@ use Carbon\Carbon;
 
 class DashboardController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $totalProducts = Product::count();
 
@@ -33,8 +34,17 @@ class DashboardController extends Controller
         $totalWarehouses = Warehouse::count();
 
         // Rekap Stock In dan Stock Out selama 6 bulan terakhir
-$startDate = Carbon::now()->startOfMonth()->subMonths(5);
-$endDate = Carbon::now()->endOfMonth();
+        $validated = $request->validate([
+            'months' => ['sometimes', 'integer', 'in:6,12'],
+        ]);
+        
+        $months = (int) ($validated['months'] ?? 6);
+        
+        $startDate = Carbon::now()
+            ->startOfMonth()
+            ->subMonths($months - 1);
+        
+        $endDate = Carbon::now()->endOfMonth();
 
 $monthlyMovements = DB::table('stock_movements')
     ->selectRaw("
@@ -54,7 +64,7 @@ $chartLabels = [];
 $stockInData = [];
 $stockOutData = [];
 
-for ($i = 5; $i >= 0; $i--) {
+for ($i = $months - 1; $i >= 0; $i--) {
     $month = Carbon::now()->startOfMonth()->subMonths($i);
     $monthKey = $month->format('Y-m');
 

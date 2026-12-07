@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { getDashboard } from "../services/dashboardService";
 
-export default function useDashboard() {
+export default function useDashboard(months = 6) {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -17,7 +17,7 @@ export default function useDashboard() {
       setError(null);
 
       try {
-        const result = await getDashboard();
+        const result = await getDashboard(months);
         setData(result);
       } catch (err) {
         console.error("Dashboard API Error:", err);
@@ -28,7 +28,7 @@ export default function useDashboard() {
     };
 
     fetchDashboard();
-  }, [refreshKey]);
+  }, [months, refreshKey]);
 
   return { data, loading, error, refetch };
 }

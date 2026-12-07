@@ -9,6 +9,8 @@ use App\Http\Controllers\Api\WarehouseController;
 use App\Http\Controllers\Api\StockHistoryController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\UnitController;
+use App\Http\Controllers\StockTransferController;
+use App\Http\Controllers\StockAdjustmentController;
 
 Route::get('/user', function (Request $request) {
     return $request->user();
@@ -34,3 +36,24 @@ Route::delete('/products/{product}', [ProductController::class, 'destroy']);
 // Categories & Units
 Route::get('/categories', [CategoryController::class, 'index']);
 Route::get('/units', [UnitController::class, 'index']);
+
+Route::post('/stock-transfers', [StockTransferController::class, 'store']);
+
+Route::post('/stock-movements', [StockMovementController::class, 'store']);
+
+Route::post('/stock-transfers', [StockTransferController::class, 'store']);
+
+Route::get('/stock-transfers/available-stock', [
+    StockTransferController::class,
+    'availableStock'
+]);
+
+Route::get('/stock-transfers/history', [
+    StockHistoryController::class,
+    'transfers'
+]);
+
+Route::post('/stock-adjustments', [
+    StockAdjustmentController::class,
+    'store'
+]);
